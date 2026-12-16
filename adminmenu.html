@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cluenteering Admin Menu</title>
+    <link rel="icon" type="image/x-icon" href="Assetas/Cluenteering.png">
+    <style>
+        :root {
+            --spring: cubic-bezier(0.22, 1.38, 0.36, 1);
+            --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+            --bg-radial: radial-gradient(circle at 50% 40%, #8e929b 0%, #686c75 100%);
+            --panel-bg: rgba(0, 0, 0, 0.74);
+            --panel-border: rgba(255, 221, 0, 0.22);
+            --btn-bg: #1f0471;
+            --btn-hover: #0d0246;
+            --gold: rgb(255, 221, 0);
+            --gold-hex: #ffdd00;
+            --amber-border: rgb(210, 119, 0);
+            --ink-light: #ffffff;
+            --ink-dark: #111111;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        .logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            animation: gentleFloat 5s ease-in-out infinite;
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+
+        body {
+            background: var(--bg-radial);
+            font-family: 'Trebuchet MS', 'Helvetica', sans-serif;
+            color: var(--ink-light);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+
+        #bgCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 780px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px) saturate(140%);
+            -webkit-backdrop-filter: blur(20px) saturate(140%);
+            padding: 38px 40px;
+            border-radius: 42px;
+            border: 1.5px solid var(--panel-border);
+            box-shadow: 0 0 28px rgba(0, 0, 0, 0.82), inset 0 1px 1px rgba(255, 255, 255, 0.16);
+            text-align: center;
+            position: relative;
+            animation: cardEnter 560ms var(--smooth) both;
+        }
+
+        @keyframes cardEnter {
+            0% { opacity: 0; transform: translateY(18px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .compass-badge {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid var(--panel-border);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 5;
+            animation: badgePulse 4s ease-in-out infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(255, 221, 0, 0.18); }
+            50% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), 0 0 14px 2px rgba(255, 221, 0, 0.16); }
+        }
+
+        #compassNeedle {
+            transform-origin: 25px 25px;
+            transition: transform 260ms var(--spring);
+        }
+
+        h1 {
+            color: var(--ink-light);
+            margin-bottom: 8px;
+            animation: fadeSlideUp 480ms var(--smooth) 80ms both;
+        }
+
+        p {
+            color: rgba(255, 255, 255, 0.84);
+            margin-bottom: 28px;
+            font-size: 16px;
+            animation: fadeSlideUp 480ms var(--smooth) 140ms both;
+        }
+
+        @keyframes fadeSlideUp {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .menu-btn {
+            padding: 16px 20px;
+            font-size: 19px;
+            font-weight: bold;
+            font-family: 'Trebuchet MS', Helvetica, sans-serif;
+            background-color: var(--btn-bg);
+            color: var(--ink-light);
+            cursor: pointer;
+            border-radius: 26px;
+            border: 2px solid transparent;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+            text-decoration: none;
+            display: block;
+            user-select: none;
+            will-change: transform;
+            animation: fadeSlideUp 480ms var(--smooth) both;
+            transition:
+                transform 360ms var(--spring),
+                border-radius 360ms var(--spring),
+                background-color 200ms ease,
+                border-color 200ms ease,
+                box-shadow 240ms ease,
+                text-shadow 200ms ease;
+        }
+
+        .menu-btn:nth-child(1) {
+            animation-delay: 180ms;
+            border-color: rgba(255, 221, 0, 0.42);
+        }
+
+        .menu-btn:nth-child(2) {
+            animation-delay: 240ms;
+        }
+
+        .menu-btn:hover {
+            background-color: var(--btn-hover);
+            border-radius: 32px;
+            border-color: var(--gold);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.6);
+            transform: translateY(-3px) scale(1.025);
+        }
+
+        .menu-btn:active {
+            transform: translateY(1px) scale(0.96);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            transition-duration: 90ms;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 24px;
+            color: var(--gold-hex);
+            text-decoration: none;
+            font-weight: bold;
+            animation: fadeSlideUp 480ms var(--smooth) 300ms both;
+            transition: transform 320ms var(--spring), text-shadow 200ms ease, opacity 200ms ease;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+            text-shadow: 0 0 10px rgba(255, 221, 0, 0.35);
+            transform: translateX(-5px) scale(1.02);
+        }
+
+        .popup-box {
+            z-index: 1000;
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            width: min(92vw, 540px);
+            max-height: 82vh;
+            overflow-y: auto;
+            padding: 34px 36px;
+            background: var(--gold);
+            border: 10px solid var(--amber-border);
+            border-radius: 28px;
+            color: var(--ink-dark);
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72);
+            box-sizing: border-box;
+            text-align: center;
+            opacity: 0;
+        }
+
+        .popup-box h2 {
+            font-size: 26px;
+            letter-spacing: 0.4px;
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: var(--ink-dark);
+        }
+
+        .popup-box.is-showing {
+            display: block;
+            animation: popupSpringIn 400ms var(--spring) forwards;
+        }
+
+        .popup-box.is-closing {
+            display: block;
+            animation: popupClose 260ms var(--smooth) forwards;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.58);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            opacity: 0;
+        }
+
+        .overlay.is-showing {
+            display: block;
+            animation: shadowIn 260ms ease forwards;
+        }
+
+        .overlay.is-closing {
+            display: block;
+            animation: shadowOut 260ms ease forwards;
+        }
+
+        .btnclosepopup {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background-color: var(--btn-bg);
+            color: var(--ink-light);
+            cursor: pointer;
+            border: 2px solid var(--amber-border);
+            border-radius: 12px;
+            width: 38px;
+            height: 38px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+            transition: transform 320ms var(--spring), background-color 200ms ease, box-shadow 220ms ease;
+        }
+
+        .btnclosepopup:hover {
+            background-color: var(--btn-hover);
+            transform: scale(1.12) rotate(8deg);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+        }
+
+        .btnclosepopup:active {
+            transform: scale(0.9);
+            transition-duration: 80ms;
+        }
+
+        @keyframes popupSpringIn {
+            0% { transform: translate(-50%, -42%) scale(0.92); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        @keyframes popupClose {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -44%) scale(0.94); opacity: 0; }
+        }
+
+        @keyframes shadowIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes shadowOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .popup-input {
+            width: 100%;
+            padding: 15px 18px;
+            font-size: 18px;
+            font-weight: bold;
+            font-family: 'Trebuchet MS', Helvetica, sans-serif;
+            border-radius: 18px;
+            border: 3px solid var(--amber-border);
+            background: var(--panel-bg);
+            color: var(--ink-light);
+            box-sizing: border-box;
+            margin-top: 8px;
+            margin-bottom: 16px;
+            transition: transform 280ms var(--spring), background-color 180ms ease, border-color 180ms ease;
+        }
+
+        .popup-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .popup-input:focus {
+            outline: none;
+            background: var(--btn-hover);
+            border-color: var(--btn-bg);
+            transform: scale(1.015);
+        }
+
+        button.file-input-label {
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            font-family: 'Trebuchet MS', Helvetica, sans-serif;
+            background-color: var(--btn-bg);
+            color: var(--ink-light);
+            cursor: pointer;
+            border-radius: 18px;
+            border: 2px solid transparent;
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
+            user-select: none;
+            transition: transform 320ms var(--spring), background-color 180ms ease, border-color 180ms ease;
+        }
+
+        button.file-input-label:hover {
+            background-color: var(--btn-hover);
+            border-color: var(--amber-border);
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        button.file-input-label:active {
+            transform: translateY(1px) scale(0.96);
+            transition-duration: 80ms;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="compass-badge" aria-hidden="true">
+        <svg width="50" height="50" viewBox="0 0 50 50">
+            <circle cx="25" cy="25" r="21" fill="none" stroke="rgba(255, 221, 0, 0.35)" stroke-width="1.5" />
+            <g id="compassNeedle">
+                <polygon points="25,7 29,25 25,21 21,25" fill="#ffdd00" />
+                <polygon points="25,43 29,25 25,29 21,25" fill="#d27700" />
+            </g>
+            <circle cx="25" cy="25" r="3" fill="#ffffff" />
+        </svg>
+    </div>
+
+    <div id="popup-password" class="popup-box">
+        <h2>ENTER ADMIN PASSWORD</h2>
+        <p style="color: rgba(17, 17, 17, 0.88); font-size: 16px; margin-bottom: 14px; font-weight: bold; animation: none;">Enter your admin password to unlock the Admin Menu:</p>
+        <button class="btnclosepopup" type="button" onclick="closePopup('popup-password', 'overlay-password')">✖</button>
+        <input type="password" id="adminPasswordInput" class="popup-input" placeholder="Enter admin password..." onkeydown="if (event.key === 'Enter') verifyAdminPassword()">
+        <p id="passwordErrorMsg" style="color: #0d0246; font-size: 14px; margin: -6px 0 14px 0; font-weight: bold; min-height: 20px; animation: none;"></p>
+        <button type="button" class="file-input-label" style="width: 100%;" onclick="verifyAdminPassword()">Unlock Admin Menu</button>
+    </div>
+
+    <div id="popup-select" class="popup-box">
+        <h2>CHOOSE A TRAIL</h2>
+        <p style="color: rgba(17, 17, 17, 0.88); font-size: 16px; margin-bottom: 18px; font-weight: bold; animation: none;">Pick a saved trail or load one from the online folder:</p>
+        <button class="btnclosepopup" type="button" onclick="closePopup('popup-select', 'overlay-select')">✖</button>
+        <div id="trailButtonsContainer" style="display: flex; flex-direction: column; gap: 14px; max-height: 360px; overflow-y: auto; padding-right: 4px;"></div>
+    </div>
+
+    <div class="container">
+        <div class="logo">
+            <img src="Assetas/Cluenteering.png" alt="logo" width="15%">
+            <img src="Assetas/Cluenteering text.png" alt="text logo" width="55%">
+        </div>
+
+        <h1 id="menuTitle">Admin Dashboard</h1>
+        <p>Manage your Cluenteering trails from here!</p>
+
+        <div class="menu-buttons">
+            <a href="editor.html" class="menu-btn" onclick="startNewTrail()">Create a New Trail</a>
+            <button type="button" class="menu-btn" onclick="openPopup('popup-select', 'overlay-select')">Choose a Trail</button>
+        </div>
+
+        <a href="index.html" class="back-link">← Return to the homepage</a>
+    </div>
+
+    <div id="overlay-password" class="overlay" onclick="closePopup('popup-password', 'overlay-password')"></div>
+    <div id="overlay-select" class="overlay" onclick="closePopup('popup-select', 'overlay-select')"></div>
+
+    <script>
+        function makeQrCodeId() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let rand = "";
+            for (let i = 0; i < 10; i++) rand += chars.charAt(Math.floor(Math.random() * chars.length));
+            return `CLN-${Date.now().toString(36).toUpperCase()}-${rand}`;
+        }
+
+        function startNewTrail() {
+            sessionStorage.setItem("cluenteering_admin_auth", "1");
+            localStorage.removeItem("cluenteering_trail_name");
+            localStorage.removeItem("cluenteering_clues");
+            localStorage.removeItem("cluenteering_active_trail_id");
+        }
+
+        const trails = [
+            { name: "Girayis Trail", path: "Trails/Girayis_Trail.txt" }
+        ];
+
+        function getSavedTrails() {
+            return JSON.parse(localStorage.getItem("cluenteering_saved_trails")) || [];
+        }
+
+        function setSavedTrails(list) {
+            localStorage.setItem("cluenteering_saved_trails", JSON.stringify(list));
+        }
+
+        function openSavedTrail(trailId) {
+            const found = getSavedTrails().find(t => String(t.id) === String(trailId));
+            if (!found) return;
+            sessionStorage.setItem("cluenteering_admin_auth", "1");
+            localStorage.setItem("cluenteering_active_trail_id", String(found.id));
+            localStorage.setItem("cluenteering_trail_name", found.name);
+            localStorage.setItem("cluenteering_clues", JSON.stringify(found.clues || []));
+            closePopup("popup-select", "overlay-select");
+            window.location.href = "editor.html";
+        }
+
+        function deleteSavedTrail(trailId, event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const updated = getSavedTrails().filter(t => String(t.id) !== String(trailId));
+            setSavedTrails(updated);
+            if (String(localStorage.getItem("cluenteering_active_trail_id")) === String(trailId)) {
+                localStorage.removeItem("cluenteering_active_trail_id");
+                localStorage.removeItem("cluenteering_trail_name");
+                localStorage.removeItem("cluenteering_clues");
+            }
+            renderTrailSelectList();
+        }
+
+        function renderTrailSelectList() {
+            const container = document.getElementById("trailButtonsContainer");
+            if (!container) return;
+            container.innerHTML = "";
+            const savedTrails = getSavedTrails();
+
+            savedTrails.forEach(trail => {
+                const row = document.createElement("div");
+                row.style.display = "flex";
+                row.style.gap = "10px";
+                row.style.alignItems = "center";
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "file-input-label";
+                btn.style.flex = "1";
+                btn.innerText = `${trail.name} (${(trail.clues || []).length} clues)`;
+                btn.onclick = () => openSavedTrail(trail.id);
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.innerText = "✖";
+                delBtn.title = "Delete trail";
+                delBtn.style.background = "#1f0471";
+                delBtn.style.color = "#ffffff";
+                delBtn.style.border = "2px solid rgb(210, 119, 0)";
+                delBtn.style.borderRadius = "14px";
+                delBtn.style.padding = "14px 16px";
+                delBtn.style.fontSize = "16px";
+                delBtn.style.cursor = "pointer";
+                delBtn.style.fontWeight = "bold";
+                delBtn.style.transition = "transform 280ms var(--spring), background-color 180ms ease";
+                delBtn.onmouseenter = () => {
+                    delBtn.style.background = "#0d0246";
+                    delBtn.style.transform = "scale(1.08)";
+                };
+                delBtn.onmouseleave = () => {
+                    delBtn.style.background = "#1f0471";
+                    delBtn.style.transform = "scale(1)";
+                };
+                delBtn.onclick = (e) => deleteSavedTrail(trail.id, e);
+
+                row.appendChild(btn);
+                row.appendChild(delBtn);
+                container.appendChild(row);
+            });
+
+            trails.forEach(trail => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "file-input-label";
+                btn.style.width = "100%";
+                btn.innerText = trail.name;
+                btn.onclick = () => loadLocalTrail(trail.path);
+                container.appendChild(btn);
+            });
+
+            if (savedTrails.length === 0 && trails.length === 0) {
+                container.innerHTML = `<p style="color: #111111; font-size: 16px; margin: 8px 0; font-weight: bold; animation: none;">No trails saved yet.</p>`;
+            }
+        }
+
+        function loadLocalTrail(filePath) {
+            fetch(filePath)
+                .then(response => {
+                    if (!response.ok) throw new Error(`File not found: ${filePath}`);
+                    return response.text();
+                })
+                .then(content => parseAndSaveTrail(content, "popup-select", "overlay-select"))
+                .catch(error => alert("Error: " + error.message));
+        }
+
+        function parseAndSaveTrail(content, popupId = "popup-select", overlayId = "overlay-select") {
+            const lines = content.split("\n");
+            let trailTitle = "Loaded Trail";
+            const clues = [];
+            let currentTitle = "";
+            let currentTextLines = [];
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (line.startsWith("Trail Title:")) {
+                    trailTitle = line.replace("Trail Title:", "").trim() || "Loaded Trail";
+                } else if (/^Clue \d+\s*-/.test(line)) {
+                    if (currentTitle) {
+                        clues.push({
+                            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                            title: currentTitle,
+                            text: currentTextLines.join("\n").trim(),
+                            qrCode: makeQrCodeId()
+                        });
+                        currentTextLines = [];
+                    }
+                    const parts = line.split(" - ");
+                    currentTitle = parts.slice(1).join(" - ").trim();
+                } else if (line.startsWith("Clue Code:") || line.startsWith("---") || line.startsWith("===") || line === "") {
+                    continue;
+                } else if (currentTitle) {
+                    currentTextLines.push(line);
+                }
+            }
+
+            if (currentTitle) {
+                clues.push({
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                    title: currentTitle,
+                    text: currentTextLines.join("\n").trim(),
+                    qrCode: makeQrCodeId()
+                });
+            }
+
+            const savedTrails = getSavedTrails();
+            const existingIndex = savedTrails.findIndex(t => t.name.toLowerCase() === trailTitle.toLowerCase());
+            const trailId = existingIndex !== -1 ? String(savedTrails[existingIndex].id) : String(Date.now());
+            const record = { id: trailId, name: trailTitle, clues, updatedAt: Date.now() };
+
+            if (existingIndex !== -1) savedTrails[existingIndex] = record;
+            else savedTrails.push(record);
+            setSavedTrails(savedTrails);
+
+            sessionStorage.setItem("cluenteering_admin_auth", "1");
+            localStorage.setItem("cluenteering_active_trail_id", trailId);
+            localStorage.setItem("cluenteering_trail_name", trailTitle);
+            localStorage.setItem("cluenteering_clues", JSON.stringify(clues));
+
+            closePopup(popupId, overlayId);
+            window.location.href = "editor.html";
+        }
+
+        function openPasswordPopup() {
+            const err = document.getElementById("passwordErrorMsg");
+            const input = document.getElementById("adminPasswordInput");
+            if (err) err.textContent = "";
+            if (input) input.value = "";
+            openPopup("popup-password", "overlay-password");
+            setTimeout(() => input && input.focus(), 80);
+        }
+
+        function verifyAdminPassword() {
+            const input = document.getElementById("adminPasswordInput");
+            const err = document.getElementById("passwordErrorMsg");
+            const expected = localStorage.getItem("cluenteering_admin_password") || "1234";
+            if (!input) return;
+
+            if (input.value === expected) {
+                sessionStorage.setItem("cluenteering_admin_auth", "1");
+                closePopup("popup-password", "overlay-password");
+            } else if (err) {
+                err.textContent = "Incorrect password. Please try again.";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if (localStorage.getItem("cluenteering_trail_name")) {
+                document.getElementById("menuTitle").innerText = "Admin Menu";
+            }
+            renderTrailSelectList();
+        });
+
+        function openPopup(popupId, overlayId) {
+            if (popupId === "popup-select") renderTrailSelectList();
+            const popup = document.getElementById(popupId);
+            const overlay = document.getElementById(overlayId);
+            popup.classList.remove("is-closing");
+            overlay.classList.remove("is-closing");
+            popup.classList.add("is-showing");
+            overlay.classList.add("is-showing");
+        }
+
+        function closePopup(popupId, overlayId) {
+            const popup = document.getElementById(popupId);
+            const overlay = document.getElementById(overlayId);
+            popup.classList.remove("is-showing");
+            overlay.classList.remove("is-showing");
+            popup.classList.add("is-closing");
+            overlay.classList.add("is-closing");
+            setTimeout(() => {
+                popup.classList.remove("is-closing");
+                overlay.classList.remove("is-closing");
+            }, 260);
+        }
+
+        const bgCanvas = document.getElementById("bgCanvas");
+        const ctx = bgCanvas.getContext("2d");
+        let mouse = { x: -1000, y: -1000 };
+        let phase = 0;
+
+        function resizeBg() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeBg);
+        window.addEventListener("mousemove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        window.addEventListener("mouseleave", () => { mouse.x = -1000; mouse.y = -1000; });
+        resizeBg();
+
+        function drawTopo() {
+            ctx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            phase += 0.0035;
+            const spacing = 48;
+            for (let y = -spacing; y < bgCanvas.height + spacing * 2; y += spacing) {
+                ctx.beginPath();
+                for (let x = 0; x <= bgCanvas.width; x += 20) {
+                    const wave = Math.sin(x * 0.004 + phase + y * 0.009) * 16;
+                    const dx = x - mouse.x;
+                    const dy = (y + wave) - mouse.y;
+                    const dist = Math.hypot(dx, dy);
+                    const pull = dist < 180 ? (1 - dist / 180) * 14 : 0;
+                    const py = y + wave + (dy / (dist || 1)) * pull;
+                    if (x === 0) ctx.moveTo(x, py);
+                    else ctx.lineTo(x, py);
+                }
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+            }
+            requestAnimationFrame(drawTopo);
+        }
+        drawTopo();
+
+        const compassNeedle = document.getElementById("compassNeedle");
+        window.addEventListener("mousemove", (e) => {
+            if (!compassNeedle) return;
+            const rect = compassNeedle.ownerSVGElement.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const angleDeg = (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI + 90;
+            compassNeedle.style.transform = `rotate(${angleDeg}deg)`;
+        });
+    </script>
+</body>
+</html>
