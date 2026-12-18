@@ -1,0 +1,86 @@
+[
+  {
+    "id": "1797577758886",
+    "name": "Girayis",
+    "clues": [
+      {
+        "id": "1797579215522-rkh6o",
+        "title": "test",
+        "text": "more test",
+        "qrCode": "CLN-MXSO93MQ-7A9LBDWM7K"
+      }
+    ]
+  },
+  {
+    "id": "1797577778594",
+    "name": "hgdkg",
+    "clues": [
+      {
+        "id": "10d72b1f-0505-46a8-8edb-42f870fecf3f",
+        "title": "ajdg",
+        "text": "jdehgls",
+        "qrCode": "CLN-MXSNEAW2-5X7TBJZ2HV"
+      },
+      {
+        "id": "36ecb368-5fea-47a8-b9c7-7a439bff02cf",
+        "title": "srjh",
+        "text": "aegagf",
+        "qrCode": "CLN-MXSNEGZB-6QARP2PTWW"
+      }
+    ]
+  },
+  {
+    "id": "1797582318533",
+    "name": "AFL Trail 1",
+    "clues": [
+      {
+        "id": "8617f322-2276-43ff-811a-8e33614f2656",
+        "title": "Rules",
+        "text": "Welcome to our Trail! Here is a set of rules and tips you need to know before starting.\n\n1) Cluenteering is like Orienteering but instead of a route you need to follow, you create your own route yourself by using the clues given by the QR codes you scanned and the map given to you.\n\n2) There are some fake Clues with invalid QR codes on the map given to you. Make sure you dont scan them.\nIf you scan a fake QR code (or a valid but wrong QR code), return to your previous checkpoint before continuing.\n\n3) Dont follow other people. If detected, you will be disqualified.\n\n4) Fastest and smartest hunter wins.\n\n5) Make sure to have fun!\n\nOn your teachers mark, scan the second QR code given to you to start your Cluenteering journey!",
+        "qrCode": "CLN-MXSQ3LXG-KQ6HMP7J25"
+      },
+      {
+        "id": "8d2d4e91-abdf-4812-a438-8974404dab3b",
+        "title": "Start!",
+        "text": "Here is your first Clue provided to you. Once you figure out the answer, locate the object on your map and start running!\n\nCLUE 1)\nMeaningful Words!\nBeautiful Rhymes!\nOnce connected,\nAll of that in your ear with life!",
+        "qrCode": "CLN-MXSQFJC2-Z5WXCGEWR9"
+      },
+      {
+        "id": "dd68a64f-1c92-4abb-ab43-3258bc63e467",
+        "title": "Headphones!",
+        "text": "Congrats on finding your first Clue! here is your next Clue provided.  \n\nCLUE 2)\nYour essentials next to you, \nAlways a carrier in school. \nAltough small, \nCarries your writing chaos in one loop!\n\nThis ones a tricky one i have to admit.",
+        "qrCode": "CLN-MXSQU53G-VF3VXG53A9"
+      },
+      {
+        "id": "fa0cb4fc-38dc-4a78-a38b-d848a1ba9655",
+        "title": "Pencilcase!",
+        "text": "Great job! I wonder if you will find this next Clue... \n\nCLUE 3)\nAn optional essential,\nHold it and close that.\nBut be careful...\nOr you might cut your hand with that!",
+        "qrCode": "CLN-MXSQYIDR-B6RPD3QN9S"
+      },
+      {
+        "id": "b57deccc-8550-4b5f-bb97-8d366c353a8b",
+        "title": "Scissors!",
+        "text": "Well i have to say that was an easy one... Though, Congrats! Here is your next Clue...\n\nCLUE 4)\nA legend in a dead trees body,\nIts like a past lifes experience.\nYou open the pages,\nAnd imagine... Like you lived trough it.\n\nWell thats some poetry! or should i say... Poe\"tree\"! Get it?",
+        "qrCode": "CLN-MXSS7W6V-LTDN4NYDA5"
+      },
+      {
+        "id": "138733d3-17cc-407e-aeae-97167e758853",
+        "title": "Book!",
+        "text": "Im a Dictionary and you better believe it! On to the next Clue!\n\nCLUE 5)\nAn ink wand for a student,\nMakes the words magically appear!\nMaybe an essential in our pencilcase,\nBut you cant erase it, can you?\n\nThis ones real hard i have to admit.",
+        "qrCode": "CLN-MXSTCPM5-59SXREWTEZ"
+      },
+      {
+        "id": "7816c026-afed-4f4a-87fb-6dc9801f69da",
+        "title": "A Pen!",
+        "text": "Not to be confused with a Marker! ahaha... On to your next Clue, hunter!\n\nCLUE 6)\nA story you write,\nKeeps your ideas alive.\nIf you forget to bring it,\nYour teacher will ask you \"why\"!\n\nCome on! Youre getting close.",
+        "qrCode": "CLN-MXSTPIDX-ZEF5BT4VPQ"
+      },
+      {
+        "id": "38e947fc-56fe-4994-acf7-ac4da4cc6295",
+        "title": "Notebook!",
+        "text": "Congrats! Here is your next Clue...\n\nCLUE 7:\nThat was your last Clue. Run to the starting zone as fast as you can!",
+        "qrCode": "CLN-MXSTWMWS-5LAHPYHMTY"
+      }
+    ]
+  }
+]
