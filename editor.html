@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cluenteering Editor</title>
+    <link rel="icon" type="image/x-icon" href="Assetas/Cluenteering.png">
+    <style>
+        :root {
+            --spring: cubic-bezier(0.22, 1.38, 0.36, 1);
+            --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+            --bg-radial: radial-gradient(circle at 50% 40%, #8e929b 0%, #686c75 100%);
+            --panel-bg: rgba(0, 0, 0, 0.74);
+            --panel-border: rgba(255, 221, 0, 0.22);
+            --btn-bg: #1f0471;
+            --btn-hover: #0d0246;
+            --gold: rgb(255, 221, 0);
+            --gold-hex: #ffdd00;
+            --amber-border: rgb(210, 119, 0);
+            --ink-light: #ffffff;
+            --ink-dark: #111111;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--amber-border) rgba(0, 0, 0, 0.25);
+        }
+
+        *::-webkit-scrollbar { width: 8px; height: 8px; }
+        *::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 10px; }
+        *::-webkit-scrollbar-thumb { background: var(--amber-border); border-radius: 10px; }
+
+        body {
+            background: var(--bg-radial);
+            font-family: 'Trebuchet MS', 'Helvetica', sans-serif;
+            color: var(--ink-light);
+            margin: 0;
+            padding: 32px 20px;
+            min-height: 100vh;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+
+        #bgCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .compass-badge {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1.5px solid var(--panel-border);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 5;
+            animation: badgePulse 4s ease-in-out infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(255, 221, 0, 0.18); }
+            50% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), 0 0 14px 2px rgba(255, 221, 0, 0.16); }
+        }
+
+        #compassNeedle {
+            transform-origin: 25px 25px;
+            transition: transform 260ms var(--spring);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 780px;
+            margin: auto;
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px) saturate(140%);
+            -webkit-backdrop-filter: blur(20px) saturate(140%);
+            padding: 38px 40px;
+            border-radius: 42px;
+            border: 1.5px solid var(--panel-border);
+            box-shadow: 0 0 28px rgba(0, 0, 0, 0.82), inset 0 1px 1px rgba(255, 255, 255, 0.16);
+            position: relative;
+            box-sizing: border-box;
+            animation: cardEnter 560ms var(--smooth) both;
+        }
+
+        @keyframes cardEnter {
+            0% { opacity: 0; transform: translateY(18px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            animation: gentleFloat 5s ease-in-out infinite;
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: var(--ink-light);
+            margin-top: 0;
+        }
+
+        h1 { font-size: 30px; margin-bottom: 16px; }
+        h2 { font-size: 24px; margin-bottom: 16px; }
+
+        hr {
+            border: none;
+            height: 1px;
+            background: var(--panel-border);
+            margin: 28px 0;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            color: var(--gold-hex);
+            transition: transform 240ms var(--spring), color 180ms ease;
+        }
+
+        .form-group:focus-within label {
+            transform: translateX(3px);
+            color: var(--ink-light);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 20px;
+            border: 1.5px solid rgba(255, 221, 0, 0.28);
+            background: rgba(13, 2, 70, 0.42);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--ink-light);
+            font-size: 16px;
+            font-weight: bold;
+            font-family: 'Trebuchet MS', Helvetica, sans-serif;
+            box-sizing: border-box;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14);
+            transition: transform 300ms var(--spring), border-color 180ms ease, background-color 180ms ease, box-shadow 220ms ease;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: rgba(255, 255, 255, 0.56);
+        }
+
+        input:hover, textarea:hover {
+            border-color: rgba(255, 221, 0, 0.5);
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+            background: rgba(31, 4, 113, 0.65);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(255, 221, 0, 0.16);
+            transform: translateY(-2px) scale(1.008);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 112px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .menu-btn {
+            padding: 16px 26px;
+            min-width: 210px;
+            font-size: 19px;
+            font-weight: bold;
+            font-family: 'Trebuchet MS', Helvetica, sans-serif;
+            background-color: var(--btn-bg);
+            color: var(--ink-light);
+            cursor: pointer;
+            border-radius: 26px;
+            border: 2px solid transparent;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+            user-select: none;
+            will-change: transform;
+            transition:
+                transform 360ms var(--spring),
+                border-radius 360ms var(--spring),
+                background-color 200ms ease,
+                border-color 200ms ease,
+                box-shadow 240ms ease,
+                text-shadow 200ms ease;
+        }
+
+        .menu-btn--primary {
+            border-color: rgba(255, 221, 0, 0.42);
+        }
+
+        .menu-btn:hover {
+            background-color: var(--btn-hover);
+            border-radius: 32px;
+            border-color: var(--gold);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.6);
+            transform: translateY(-3px) scale(1.025);
+        }
+
+        .menu-btn:active {
+            transform: translateY(1px) scale(0.96);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            transition-duration: 90ms;
+        }
+
+        .clue-list {
+            margin-top: 32px;
+        }
+
+        .clue-item {
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(255, 221, 0, 0.24);
+            padding: 18px 22px;
+            border-radius: 26px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            animation: clueSpringIn 420ms var(--spring) both;
+            transition: transform 340ms var(--spring), border-color 200ms ease, box-shadow 220ms ease;
+        }
+
+        @keyframes clueSpringIn {
+            0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .clue-item:hover {
+            transform: translateY(-2px) scale(1.01);
+            border-color: rgba(255, 221, 0, 0.55);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.52);
+        }
+
+        .clue-title-text {
+            color: var(--gold-hex);
+            font-size: 18px;
+        }
+
+        .clue-qr-label {
+            margin-top: 5px;
+            font-size: 13px;
+            color: var(--gold-hex);
+            font-weight: bold;
+        }
+
+        .clue-body-text {
+            margin: 8px 0 0 0;
+            font-size: 15px;
+            line-height: 1.45;
+            color: rgba(255, 255, 255, 0.9);
+            white-space: pre-line;
+        }
+
+        .clue-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .qr-box {
+            background: var(--ink-light);
+            padding: 6px;
+            border-radius: 14px;
+            border: 2px solid var(--amber-border);
+            transition: transform 280ms var(--spring);
+        }
+
+        .qr-box:hover {
+            transform: scale(1.06);
+        }
+
+        .btn-danger {
+            background-color: var(--btn-bg);
+            color: var(--ink-light);
+            border: 2px solid var(--amber-border);
+            padding: 12px 16px;
+            font-size: 15px;
+            font-weight: bold;
+            font-family: 'Trebuchet MS', Helvetica, sans-serif;
+            border-radius: 18px;
+            cursor: pointer;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            transition: transform 320ms var(--spring), background-color 180ms ease, border-color 180ms ease;
+        }
+
+        .btn-danger:hover {
+            transform: scale(1.07) rotate(-2deg);
+            background-color: var(--btn-hover);
+            border-color: var(--gold);
+        }
+
+        .btn-danger:active {
+            transform: scale(0.92);
+            transition-duration: 80ms;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 24px;
+            color: var(--gold-hex);
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 320ms var(--spring), text-shadow 200ms ease;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+            text-shadow: 0 0 10px rgba(255, 221, 0, 0.35);
+            transform: translateX(-5px) scale(1.02);
+        }
+
+        .footer-nav {
+            text-align: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.78);
+            padding: 16px 0;
+            font-size: 16px;
+            animation: clueSpringIn 380ms var(--smooth) both;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.58);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 220ms ease;
+        }
+
+        .modal-backdrop.is-open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-card {
+            position: relative;
+            width: min(92vw, 540px);
+            max-height: 82vh;
+            overflow-y: auto;
+            background: var(--gold);
+            border: 10px solid var(--amber-border);
+            border-radius: 28px;
+            padding: 36px 38px;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72);
+            text-align: center;
+            color: var(--ink-dark);
+            box-sizing: border-box;
+            transform: translateY(14px) scale(0.93);
+            transition: transform 380ms var(--spring);
+        }
+
+        .modal-backdrop.is-open .modal-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-card h2 {
+            color: var(--ink-dark);
+            font-size: 26px;
+            letter-spacing: 0.4px;
+            margin: 0 0 10px 0;
+        }
+
+        .modal-card p {
+            margin: 0 0 22px 0;
+            font-size: 16px;
+            line-height: 1.45;
+            color: rgba(17, 17, 17, 0.88);
+            font-weight: bold;
+        }
+
+        .btnclosepopup {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background-color: var(--btn-bg);
+            color: var(--ink-light);
+            cursor: pointer;
+            border: 2px solid var(--amber-border);
+            border-radius: 12px;
+            width: 38px;
+            height: 38px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+            transition: transform 320ms var(--spring), background-color 200ms ease, box-shadow 220ms ease;
+        }
+
+        .btnclosepopup:hover {
+            background-color: var(--btn-hover);
+            transform: scale(1.12) rotate(8deg);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+        }
+
+        .btnclosepopup:active {
+            transform: scale(0.9);
+            transition-duration: 80ms;
+        }
+
+        .popup-action-btn {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            font-family: 'Trebuchet MS', Helvetica, sans-serif;
+            background-color: var(--btn-bg);
+            color: var(--ink-light);
+            cursor: pointer;
+            border-radius: 18px;
+            border: 2px solid transparent;
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
+            user-select: none;
+            transition: transform 320ms var(--spring), background-color 180ms ease, border-color 180ms ease;
+        }
+
+        .popup-action-btn:hover {
+            background-color: var(--btn-hover);
+            border-color: var(--amber-border);
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .popup-action-btn:active {
+            transform: translateY(1px) scale(0.96);
+            transition-duration: 80ms;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="compass-badge" aria-hidden="true">
+        <svg width="50" height="50" viewBox="0 0 50 50">
+            <circle cx="25" cy="25" r="21" fill="none" stroke="rgba(255, 221, 0, 0.35)" stroke-width="1.5" />
+            <g id="compassNeedle">
+                <polygon points="25,7 29,25 25,21 21,25" fill="#ffdd00" />
+                <polygon points="25,43 29,25 25,29 21,25" fill="#d27700" />
+            </g>
+            <circle cx="25" cy="25" r="3" fill="#ffffff" />
+        </svg>
+    </div>
+
+    <div class="container">
+        <div class="logo">
+            <img src="Assetas/Cluenteering.png" alt="logo" width="15%">
+            <img src="Assetas/Cluenteering text.png" alt="text logo" width="55%">
+        </div>
+
+        <h1>Name Your Trail</h1>
+        <div class="form-group">
+            <label for="trailTitle">Trail Title</label>
+            <input type="text" id="trailTitle" placeholder="Enter your TRAIL title here...">
+        </div>
+
+        <hr>
+
+        <h1>Add Clues</h1>
+        <div class="form-group">
+            <label for="clueTitle">Clue Title</label>
+            <input type="text" id="clueTitle" placeholder="Enter your CLUE title here...">
+        </div>
+        <div class="form-group">
+            <label for="clueText">Clue</label>
+            <textarea id="clueText" placeholder="Explain your clue here..."></textarea>
+        </div>
+
+        <div class="buttons">
+            <button type="button" class="menu-btn" onclick="addClue()">Add Clue</button>
+            <button type="button" class="menu-btn menu-btn--primary" onclick="saveAndExitTrail()">Save Trail</button>
+            <button type="button" class="menu-btn" onclick="exportTrails()">Export Trails</button>
+        </div>
+
+        <div class="clue-list">
+            <h2>Trail List</h2>
+            <div id="cluesContainer"></div>
+        </div>
+
+        <div class="footer-nav">
+            <a href="adminmenu.html" class="back-link">← Return to the Admin Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        function getSavedTrails() {
+            return JSON.parse(localStorage.getItem("cluenteering_saved_trails")) || [];
+        }
+        function setSavedTrails(trailsList) {
+            localStorage.setItem("cluenteering_saved_trails", JSON.stringify(trailsList));
+        }
+        function getActiveTrailId() {
+            let id = localStorage.getItem("cluenteering_active_trail_id");
+            if (!id) {
+                id = String(Date.now());
+                localStorage.setItem("cluenteering_active_trail_id", id);
+            }
+            return id;
+        }
+        function makeUniqueId() {
+            if (window.crypto && typeof window.crypto.randomUUID === "function") {
+                return window.crypto.randomUUID();
+            }
+            return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        }
+        function saveTrailToLibrary(forceSave = false) {
+            const title = document.getElementById("trailTitle").value.trim();
+            const clues = getClues();
+            localStorage.setItem("cluenteering_trail_name", title);
+            if (!forceSave && clues.length === 0 && title.length < 2) return;
+            if (!title && clues.length === 0) return;
+
+            const activeId = getActiveTrailId();
+            const safeTitle = title || "Untitled Trail";
+            const savedTrails = getSavedTrails();
+            const existingIndex = savedTrails.findIndex(t => String(t.id) === String(activeId));
+            const trailRecord = { id: activeId, name: safeTitle, clues, updatedAt: Date.now() };
+
+            if (existingIndex !== -1) savedTrails[existingIndex] = trailRecord;
+            else savedTrails.push(trailRecord);
+            setSavedTrails(savedTrails);
+        }
+        function loadClues() {
+            const container = document.getElementById("cluesContainer");
+            const clues = ensureClueQrCodes(getClues());
+            const savedTitle = localStorage.getItem("cluenteering_trail_name");
+            if (savedTitle) document.getElementById("trailTitle").value = savedTitle;
+            container.innerHTML = "";
+
+            if (clues.length === 0) {
+                container.innerHTML = `<p class="empty-state">Your trail is empty! Add a fun clue to begin :)</p>`;
+                return;
+            }
+
+            clues.forEach((clue, index) => {
+                container.innerHTML += `
+                    <div class="clue-item" style="animation-delay: ${Math.min(index * 55, 330)}ms;">
+                        <div>
+                            <strong class="clue-title-text">Clue ${index + 1} - ${escapeHtml(clue.title)}</strong>
+                            <div class="clue-qr-label">
+                                QR Code: <code>${escapeHtml(clue.qrCode)}</code>
+                            </div>
+                            <p class="clue-body-text">${escapeHtml(clue.text)}</p>
+                        </div>
+                        <div class="clue-actions">
+                            <div id="qr-box-${index}" class="qr-box"></div>
+                            <button type="button" class="btn-danger" onclick="deleteClue('${escapeHtml(String(clue.id))}')">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            renderClueQrCodes(clues);
+        }
+        document.addEventListener("DOMContentLoaded", loadClues);
+
+        function renderClueQrCodes(clues) {
+            clues.forEach((clue, index) => {
+                const box = document.getElementById(`qr-box-${index}`);
+                if (!box || !window.QRCode) return;
+                box.innerHTML = "";
+                new QRCode(box, {
+                    text: clue.qrCode,
+                    width: 96,
+                    height: 96,
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            });
+        }
+        function generateUniqueQrCode() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let randomPart = "";
+            for (let i = 0; i < 10; i++) {
+                randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return `CLN-${Date.now().toString(36).toUpperCase()}-${randomPart}`;
+        }
+        function ensureClueQrCodes(clues) {
+            let changed = false;
+            const normalized = clues.map(clue => {
+                if (!clue.qrCode) {
+                    changed = true;
+                    return { ...clue, qrCode: generateUniqueQrCode() };
+                }
+                return clue;
+            });
+            if (changed) {
+                saveClues(normalized);
+                saveTrailToLibrary(true);
+            }
+            return normalized;
+        }
+        function showPopup(message, title = "HEADS UP") {
+            const backdrop = document.getElementById("customModalBackdrop");
+            document.getElementById("customModalTitle").textContent = title.toUpperCase();
+            document.getElementById("customModalMessage").textContent = message;
+            const okBtn = document.getElementById("customModalOkBtn");
+            const closeXBtn = document.getElementById("customModalCloseBtn");
+            backdrop.classList.add("is-open");
+            backdrop.setAttribute("aria-hidden", "false");
+            okBtn.focus();
+
+            return new Promise((resolve) => {
+                function closeModal() {
+                    backdrop.classList.remove("is-open");
+                    backdrop.setAttribute("aria-hidden", "true");
+                    okBtn.removeEventListener("click", closeModal);
+                    closeXBtn.removeEventListener("click", closeModal);
+                    backdrop.removeEventListener("click", onBackdrop);
+                    document.removeEventListener("keydown", onKey);
+                    resolve();
+                }
+                function onBackdrop(e) { if (e.target === backdrop) closeModal(); }
+                function onKey(e) {
+                    if (e.key === "Escape" || e.key === "Enter") {
+                        e.preventDefault();
+                        closeModal();
+                    }
+                }
+                okBtn.addEventListener("click", closeModal);
+                closeXBtn.addEventListener("click", closeModal);
+                backdrop.addEventListener("click", onBackdrop);
+                document.addEventListener("keydown", onKey);
+            });
+        }
+        async function addClue() {
+            const title = document.getElementById("clueTitle").value.trim();
+            const text = document.getElementById("clueText").value.trim();
+            if (!title || !text) {
+                await showPopup("Please fill in both the title and the clue text!", "Incomplete Clue");
+                return;
+            }
+            const clues = getClues();
+            clues.push({ id: makeUniqueId(), title, text, qrCode: generateUniqueQrCode() });
+            saveClues(clues);
+            saveTrailToLibrary(true);
+            document.getElementById("clueTitle").value = "";
+            document.getElementById("clueText").value = "";
+            loadClues();
+        }
+        function deleteClue(id) {
+            const clues = getClues().filter(c => String(c.id) !== String(id));
+            saveClues(clues);
+            saveTrailToLibrary(true);
+            loadClues();
+        }
+        function getClues() {
+            return JSON.parse(localStorage.getItem("cluenteering_clues")) || [];
+        }
+        function saveClues(clues) {
+            localStorage.setItem("cluenteering_clues", JSON.stringify(clues));
+        }
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+        async function saveAndExitTrail() {
+            const clues = getClues();
+            const trailTitleInput = document.getElementById("trailTitle").value.trim();
+            if (clues.length === 0) {
+                await showPopup("Your trail is empty! Add at least one clue before saving.", "Empty Trail");
+                return;
+            }
+            if (!trailTitleInput) {
+                await showPopup("Please enter a Trail Title first!", "Missing Title");
+                return;
+            }
+            saveTrailToLibrary(true);
+            window.location.href = "adminmenu.html";
+        }
+
+        async function exportTrails() {
+            // Save whatever is open in the editor first so the export is up to date.
+            if (getClues().length > 0) saveTrailToLibrary(true);
+
+            const exportList = getSavedTrails()
+                .map(t => ({
+                    id: String(t.id),
+                    name: t.name,
+                    clues: (t.clues || []).map(c => ({
+                        id: String(c.id),
+                        title: c.title,
+                        text: c.text,
+                        qrCode: c.qrCode
+                    })).filter(c => c.qrCode)
+                }))
+                .filter(t => t.clues.length > 0);
+
+            if (exportList.length === 0) {
+                await showPopup("There are no trails to export yet. Add at least one clue first!", "Nothing to Export");
+                return;
+            }
+
+            const blob = new Blob([JSON.stringify(exportList, null, 2)], { type: "application/json" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "trails.json";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+
+            await showPopup(`Exported ${exportList.length} ${exportList.length === 1 ? "trail" : "trails"} to trails.json. Upload it to your website in the same folder as play.html so every player can use your QR codes.`, "Trails Exported");
+        }
+
+        const bgCanvas = document.getElementById("bgCanvas");
+        const ctx = bgCanvas.getContext("2d");
+        let mouse = { x: -1000, y: -1000 };
+        let phase = 0;
+
+        function resizeBg() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeBg);
+        window.addEventListener("mousemove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        window.addEventListener("mouseleave", () => { mouse.x = -1000; mouse.y = -1000; });
+        resizeBg();
+
+        function drawTopo() {
+            ctx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            phase += 0.0035;
+            const spacing = 48;
+            for (let y = -spacing; y < bgCanvas.height + spacing * 2; y += spacing) {
+                ctx.beginPath();
+                for (let x = 0; x <= bgCanvas.width; x += 20) {
+                    const wave = Math.sin(x * 0.004 + phase + y * 0.009) * 16;
+                    const dx = x - mouse.x;
+                    const dy = (y + wave) - mouse.y;
+                    const dist = Math.hypot(dx, dy);
+                    const pull = dist < 180 ? (1 - dist / 180) * 14 : 0;
+                    const py = y + wave + (dy / (dist || 1)) * pull;
+                    if (x === 0) ctx.moveTo(x, py);
+                    else ctx.lineTo(x, py);
+                }
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+            }
+            requestAnimationFrame(drawTopo);
+        }
+        drawTopo();
+
+        const compassNeedle = document.getElementById("compassNeedle");
+        window.addEventListener("mousemove", (e) => {
+            if (!compassNeedle) return;
+            const rect = compassNeedle.ownerSVGElement.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const angleDeg = (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI + 90;
+            compassNeedle.style.transform = `rotate(${angleDeg}deg)`;
+        });
+    </script>
+
+    <div id="customModalBackdrop" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+            <button id="customModalCloseBtn" class="btnclosepopup" type="button">✖</button>
+            <h2 id="customModalTitle">HEADS UP</h2>
+            <p id="customModalMessage"></p>
+            <button id="customModalOkBtn" class="popup-action-btn" type="button">Got It</button>
+        </div>
+    </div>
+</body>
+</html>
