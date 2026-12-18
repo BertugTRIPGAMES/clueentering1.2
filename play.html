@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cluenteering — Play Trail</title>
+    <link rel="icon" type="image/x-icon" href="Assetas/Cluenteering.png">
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <style>
+        :root {
+            --spring: cubic-bezier(0.22, 1.38, 0.36, 1);
+            --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+            --bg-radial: radial-gradient(circle at 50% 40%, #8e929b 0%, #686c75 100%);
+            --panel-bg: rgba(0, 0, 0, 0.76);
+            --btn-bg: #1f0471;
+            --btn-hover: #0d0246;
+            --btn-stop: #3d0854;
+            --btn-stop-hover: #240433;
+            --gold: rgb(255, 221, 0);
+            --gold-hex: #ffdd00;
+            --amber-border: rgb(210, 119, 0);
+            --ink-light: #ffffff;
+            --ink-dark: #111111;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--amber-border) rgba(0, 0, 0, 0.25);
+        }
+        *::-webkit-scrollbar { width: 8px; height: 8px; }
+        *::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 10px; }
+        *::-webkit-scrollbar-thumb { background: var(--amber-border); border-radius: 10px; }
+        body {
+            background: var(--bg-radial);
+            font-family: 'Trebuchet MS', 'Helvetica', sans-serif;
+            color: var(--ink-light);
+            margin: 0;
+            padding: 96px 28px 76px 28px;
+            min-height: 100vh;
+            box-sizing: border-box;
+            position: relative;
+            overflow-x: hidden;
+            font-size: 18px;
+        }
+        #bgCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .play-shell {
+            width: 100%;
+            max-width: 1320px;
+            margin: 24px auto 0 auto;
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px) saturate(140%);
+            -webkit-backdrop-filter: blur(20px) saturate(140%);
+            border: none;
+            border-radius: 44px;
+            padding: 54px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+            box-sizing: border-box;
+            animation: cardEnter 560ms var(--smooth) both;
+        }
+        @keyframes cardEnter {
+            0% { opacity: 0; transform: translateY(18px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+            padding-bottom: 24px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px 26px;
+            border-radius: 28px;
+        }
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .brand-row img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            transition: transform 420ms var(--spring);
+        }
+        .brand-row:hover img {
+            transform: rotate(-8deg) scale(1.07);
+        }
+        .brand-title {
+            margin: 0;
+            font-size: 34px;
+            font-weight: bold;
+            color: var(--ink-light);
+            letter-spacing: 0.8px;
+        }
+        .btn {
+            padding: 16px 30px;
+            min-height: 56px;
+            background-color: var(--btn-bg);
+            color: var(--ink-light);
+            border: none;
+            border-radius: 28px;
+            font-family: 'Trebuchet MS', 'Helvetica', sans-serif;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+            transition:
+                transform 360ms var(--spring),
+                border-radius 360ms var(--spring),
+                background-color 200ms ease,
+                box-shadow 240ms ease,
+                text-shadow 200ms ease;
+        }
+        .btn:hover:not(:disabled) {
+            background-color: var(--btn-hover);
+            border-radius: 34px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
+            transform: translateY(-3px) scale(1.025);
+        }
+        .btn:active:not(:disabled) {
+            transform: translateY(1px) scale(0.96);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            transition-duration: 90ms;
+        }
+        .btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+        .btn-gold {
+            background-color: var(--btn-bg);
+            color: var(--gold);
+        }
+        .btn-gold:hover:not(:disabled) {
+            background-color: var(--btn-hover);
+        }
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.14);
+            color: var(--ink-light);
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background-color: rgba(255, 255, 255, 0.22);
+        }
+        .btn-camera-toggle.is-running {
+            background-color: var(--btn-stop);
+            color: #ffd6e0;
+        }
+        .btn-camera-toggle.is-running:hover:not(:disabled) {
+            background-color: var(--btn-stop-hover);
+        }
+        input[type="text"] {
+            padding: 18px 22px;
+            border-radius: 22px;
+            border: none;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--ink-light);
+            font-size: 18px;
+            font-weight: bold;
+            font-family: 'Trebuchet MS', 'Helvetica', sans-serif;
+            outline: none;
+            box-sizing: border-box;
+            transition: transform 280ms var(--spring), background-color 180ms ease;
+        }
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.62);
+        }
+        input[type="text"]:focus {
+            background: rgba(255, 255, 255, 0.14);
+            transform: scale(1.015);
+        }
+        .scanner-only-wrap {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+        .game-stage {
+            display: none;
+        }
+        .game-stage.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeSlideUp 460ms var(--smooth) both;
+        }
+        @keyframes fadeSlideUp {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .stage-stack {
+            position: relative;
+            width: 100%;
+            max-width: 1020px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+        .clue-hero {
+            width: 100%;
+            min-height: 460px;
+            text-align: center;
+            padding: 58px 46px;
+            border-radius: 36px;
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: transform 380ms var(--spring);
+        }
+        .hero-trail-label {
+            font-size: 15px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+        .hero-clue-title {
+            margin: 12px 0 22px 0;
+            max-width: 100%;
+            font-size: 44px;
+            line-height: 1.2;
+            color: var(--ink-light);
+            overflow-wrap: anywhere;
+        }
+        .hero-clue-prompt {
+            margin: 0 auto;
+            max-width: 820px;
+            font-size: 24px;
+            line-height: 1.65;
+            color: rgba(255, 255, 255, 0.92);
+            overflow-wrap: anywhere;
+        }
+        .qr-pill-btn {
+            width: 100%;
+            height: 74px;
+            border-radius: 30px;
+            border: none;
+            background-color: var(--btn-bg);
+            color: var(--ink-light);
+            font-family: 'Trebuchet MS', 'Helvetica', sans-serif;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+            transition:
+                transform 360ms var(--spring),
+                border-radius 360ms var(--spring),
+                box-shadow 220ms ease,
+                background-color 200ms ease;
+        }
+        .qr-pill-btn:hover {
+            background-color: var(--btn-hover);
+            border-radius: 36px;
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.62);
+            transform: translateY(-3px) scale(1.02);
+        }
+        .qr-pill-btn:active {
+            transform: translateY(1px) scale(0.96);
+            transition-duration: 90ms;
+        }
+        .scanner-overlay-panel {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 15;
+            background: var(--gold);
+            border: none;
+            border-radius: 34px;
+            padding: 36px;
+            color: var(--ink-dark);
+            box-sizing: border-box;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(18px) scale(0.94);
+            transition:
+                opacity 280ms ease,
+                transform 420ms var(--spring),
+                visibility 0s linear 420ms;
+        }
+        .scanner-overlay-panel.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+            transition:
+                opacity 280ms ease,
+                transform 420ms var(--spring),
+                visibility 0s linear 0s;
+        }
+        .scanner-overlay-panel .clue-body {
+            color: rgba(17, 17, 17, 0.88);
+            font-weight: bold;
+        }
+        .scanner-overlay-panel .scanner-placeholder {
+            color: rgba(255, 255, 255, 0.84);
+        }
+        .scanner-overlay-panel input[type="text"] {
+            background: rgba(0, 0, 0, 0.78);
+            color: var(--ink-light);
+        }
+        .scanner-overlay-panel input[type="text"]:focus {
+            background: var(--btn-hover);
+        }
+        .overlay-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.06);
+            border: none;
+            border-radius: 32px;
+            padding: 38px;
+            box-sizing: border-box;
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42);
+        }
+        .card-active {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .badge {
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 0.7px;
+            background-color: var(--btn-bg);
+            color: var(--gold);
+            border: none;
+            margin-bottom: 14px;
+        }
+        .clue-heading {
+            margin: 0 0 14px 0;
+            font-size: 32px;
+            color: var(--ink-light);
+        }
+        .clue-body {
+            margin: 0 0 22px 0;
+            font-size: 19px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .scanner-box {
+            position: relative;
+            width: 100%;
+            min-height: 360px;
+            aspect-ratio: 16 / 10;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 26px;
+            overflow: hidden;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+        .scanner-overlay-panel .scanner-box {
+            background: rgba(0, 0, 0, 0.82);
+        }
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+        .scanner-placeholder {
+            padding: 34px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 18px;
+            line-height: 1.6;
+        }
+        .scan-reticle {
+            position: absolute;
+            width: 56%;
+            height: 62%;
+            border: none;
+            background: rgba(255, 221, 0, 0.08);
+            border-radius: 22px;
+            pointer-events: none;
+            display: none;
+        }
+        .scanner-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .manual-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .manual-row input {
+            flex: 1;
+            min-width: 220px;
+        }
+        .status-msg {
+            margin-top: 16px;
+            min-height: 24px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .status-ok { color: #8ff7be; }
+        .status-err { color: #ff9494; }
+        .status-info { color: var(--gold); }
+        .scanner-overlay-panel .status-ok { color: #0b5e2d; }
+        .scanner-overlay-panel .status-err { color: #991b1b; }
+        .scanner-overlay-panel .status-info { color: var(--btn-hover); }
+        .wrong-qr-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.66);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            transition: opacity 220ms ease;
+        }
+        .wrong-qr-backdrop.is-open {
+            display: flex;
+            opacity: 1;
+        }
+        .wrong-qr-card {
+            width: min(92vw, 560px);
+            box-sizing: border-box;
+            padding: 44px 34px 34px 34px;
+            background: var(--gold);
+            border: 10px solid var(--amber-border);
+            border-radius: 28px;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72);
+            color: var(--ink-dark);
+            text-align: center;
+            transform: translateY(14px) scale(0.93);
+            transition: transform 380ms var(--spring);
+        }
+        .wrong-qr-backdrop.is-open .wrong-qr-card {
+            transform: translateY(0) scale(1);
+            animation: wrongShake 460ms ease 120ms both;
+        }
+        @keyframes wrongShake {
+            0%, 100% { translate: 0 0; }
+            20% { translate: -10px 0; }
+            40% { translate: 9px 0; }
+            60% { translate: -6px 0; }
+            80% { translate: 4px 0; }
+        }
+        .wrong-qr-card h2 {
+            margin: 0 0 14px 0;
+            font-size: 48px;
+            line-height: 1.1;
+            letter-spacing: 1px;
+            color: var(--ink-dark);
+        }
+        .wrong-qr-card p {
+            margin: 0 0 28px 0;
+            font-size: 20px;
+            line-height: 1.45;
+            font-weight: bold;
+            color: rgba(17, 17, 17, 0.88);
+        }
+        .wrong-qr-card .btn {
+            width: 100%;
+        }
+        @media (max-width: 760px) {
+            .wrong-qr-card h2 { font-size: 36px; }
+            .wrong-qr-card { padding: 38px 22px 26px 22px; }
+        }
+        .victory-banner {
+            display: none;
+            margin-top: 24px;
+            width: 100%;
+            max-width: 1020px;
+            padding: 42px;
+            border-radius: 32px;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+            text-align: center;
+            box-sizing: border-box;
+            animation: fadeSlideUp 460ms var(--smooth) both;
+        }
+        .victory-banner h2 {
+            margin: 0 0 14px 0;
+            font-size: 36px;
+            color: var(--gold);
+        }
+        @media (max-width: 760px) {
+            body { padding: 48px 16px 52px 16px; font-size: 16px; }
+            .play-shell { margin-top: 14px; padding: 28px 20px; border-radius: 30px; }
+            .brand-title { font-size: 26px; }
+            .clue-hero { padding: 36px 22px; min-height: 340px; }
+            .hero-clue-title { font-size: 32px; }
+            .hero-clue-prompt { font-size: 19px; }
+            .scanner-overlay-panel { padding: 22px; }
+            .card { padding: 24px 18px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="play-shell">
+        <div class="top-bar">
+            <div class="brand-row">
+                <img src="Assetas/Cluenteering.png" alt="Cluenteering Logo">
+                <h1 class="brand-title">CLUENTEERING</h1>
+            </div>
+            <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+                <button class="btn" onclick="goHomeAndReset()">HOME</button>
+            </div>
+        </div>
+
+        <div id="scannerGate" class="scanner-only-wrap">
+            <div class="card card-active">
+                <div class="badge">QR SCANNER</div>
+                <h2 class="clue-heading">Scan Your First QR Code</h2>
+                <p class="clue-body">Point your camera at a trail QR code to begin and lock into that trail.</p>
+
+                <div class="scanner-box">
+                    <video id="qrVideoGate" playsinline muted></video>
+                    <div class="scan-reticle" id="reticleGate"></div>
+                    <div class="scanner-placeholder" id="placeholderGate">
+                        Camera is off. Start the scanner to read your first QR code, or enter a code below.
+                    </div>
+                </div>
+
+                <div class="scanner-controls">
+                    <button class="btn btn-gold btn-camera-toggle" id="cameraToggleGateBtn" onclick="toggleCamera('gate')">START CAMERA</button>
+                </div>
+
+                <div class="manual-row">
+                    <input type="text" id="manualGateInput" placeholder="Enter or paste first QR code..." onkeydown="if(event.key==='Enter') submitManual('gate')">
+                    <button class="btn" onclick="submitManual('gate')">SCAN CODE</button>
+                </div>
+
+                <div class="status-msg" id="gateStatus"></div>
+            </div>
+        </div>
+
+        <div id="gameStage" class="game-stage">
+            <div class="stage-stack" id="stageStack">
+                <div class="clue-hero" id="clueHero">
+                    <div class="hero-trail-label" id="lockedTrailName"></div>
+                    <div class="badge" id="activeBadge">CURRENT CLUE</div>
+                    <h2 class="hero-clue-title" id="activeClueTitle">Loading clue...</h2>
+                    <p class="hero-clue-prompt" id="activeCluePrompt"></p>
+                    <div class="status-msg" id="stageStatus"></div>
+                </div>
+
+                <button class="qr-pill-btn" id="qrPillBtn" onclick="openScannerOverlay()">OPEN QR SCANNER</button>
+
+                <div class="scanner-overlay-panel" id="scannerOverlayPanel">
+                    <div class="overlay-header">
+                        <div class="badge" style="margin-bottom: 0;">QR SCANNER</div>
+                        <button class="btn btn-secondary" onclick="closeScannerOverlay()">CLOSE</button>
+                    </div>
+
+                    <div class="scanner-box">
+                        <video id="qrVideoStage" playsinline muted></video>
+                        <div class="scan-reticle" id="reticleStage"></div>
+                        <div class="scanner-placeholder" id="placeholderStage">
+                            Camera is off. Start the scanner for the next checkpoint QR code, or enter it below.
+                        </div>
+                    </div>
+
+                    <div class="scanner-controls">
+                        <button class="btn btn-gold btn-camera-toggle" id="cameraToggleStageBtn" onclick="toggleCamera('stage')">START CAMERA</button>
+                    </div>
+
+                    <div class="manual-row">
+                        <input type="text" id="manualStageInput" placeholder="Enter or paste next QR code..." onkeydown="if(event.key==='Enter') submitManual('stage')">
+                        <button class="btn" onclick="submitManual('stage')">SCAN CODE</button>
+                    </div>
+
+                    <div class="status-msg" id="overlayStatus"></div>
+                </div>
+            </div>
+
+            <div class="victory-banner" id="victoryBanner">
+                <h2>Trail Complete!</h2>
+                <p class="clue-body" id="victorySummary" style="margin-bottom: 22px;"></p>
+                <button class="btn btn-gold" onclick="goHomeAndReset()">RETURN HOME</button>
+            </div>
+        </div>
+
+        <canvas id="qrCanvas" style="display: none;"></canvas>
+    </div>
+
+    <div class="wrong-qr-backdrop" id="wrongQrBackdrop" aria-hidden="true" onclick="if (event.target === this) hideWrongQrPopup()">
+        <div class="wrong-qr-card" role="alertdialog" aria-modal="true" aria-labelledby="wrongQrTitle">
+            <h2 id="wrongQrTitle">WRONG QR CODE</h2>
+            <p id="wrongQrText">That is not the next QR code. Head back to your current clue.</p>
+            <button type="button" class="btn" id="wrongQrOkBtn" onclick="hideWrongQrPopup()">GOT IT</button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_TRAILS_KEYS = [
+            "cluenteering_saved_trails",
+            "cluenteering_trails",
+            "savedTrails",
+            "trails"
+        ];
+        const LOCKED_TRAIL_KEY = "cluenteering_locked_trail_id";
+        const PROGRESS_PREFIX = "cluenteering_progress_";
+        const ADMIN_BYPASS_CODE = "121582fhbts";
+
+        const FALLBACK_TRAILS = [
+            {
+                id: "demo-campus-trail",
+                name: "Campus Discovery Trail",
+                clues: [
+                    {
+                        id: "clue-1",
+                        title: "Stop 1: The Main Entrance",
+                        prompt: "Find the next checkpoint QR code near the courtyard fountain.",
+                        unlockedText: "First QR verified! You are now locked into Campus Discovery Trail.",
+                        qrCode: "CLUE-1-START"
+                    },
+                    {
+                        id: "clue-2",
+                        title: "Stop 2: Courtyard Fountain",
+                        prompt: "Head to the library steps and scan the second QR code.",
+                        unlockedText: "Courtyard checkpoint cleared! One stop remains.",
+                        qrCode: "CLUE-2-FOUNTAIN"
+                    },
+                    {
+                        id: "clue-3",
+                        title: "Stop 3: Final Checkpoint",
+                        prompt: "Scan the final QR code to finish the trail.",
+                        unlockedText: "Final checkpoint scanned! Trail complete.",
+                        qrCode: "CLUE-3-FINISH"
+                    }
+                ]
+            }
+        ];
+
+        let trails = [];
+        let lockedTrail = null;
+        let unlockedCount = 0;
+        let usedCodes = [];
+        let videoStream = null;
+        let activeMode = null;
+        let scanAnimId = null;
+        let barcodeDetector = null;
+        let lastScanTime = 0;
+        let cameraSession = 0;
+        let lastRead = { code: "", time: 0 };
+        let overlayOpen = false;
+
+        function syncCameraButtons() {
+            ["Gate", "Stage"].forEach((suffix) => {
+                const btn = document.getElementById("cameraToggle" + suffix + "Btn");
+                if (!btn) return;
+                const mode = suffix.toLowerCase();
+                const isRunningForThis = Boolean(videoStream) && activeMode === mode;
+                btn.textContent = isRunningForThis ? "STOP CAMERA" : "START CAMERA";
+                btn.classList.toggle("is-running", isRunningForThis);
+            });
+        }
+
+        function toggleCamera(mode) {
+            if (videoStream && activeMode === mode) {
+                stopCamera();
+            } else {
+                startCamera(mode);
+            }
+        }
+
+        function normalizeClues(rawTrail) {
+            const rawClues = Array.isArray(rawTrail.clues)
+                ? rawTrail.clues
+                : Array.isArray(rawTrail.stops)
+                    ? rawTrail.stops
+                    : [];
+
+            return rawClues.map((c, idx) => {
+                const code = (
+                    c.qrCode ??
+                    c.qr ??
+                    c.code ??
+                    c.token ??
+                    c.answer ??
+                    `CLUE-${idx + 1}`
+                ).toString().trim();
+
+                return {
+                    id: (c.id ?? `clue-${idx + 1}`).toString(),
+                    title: (c.title ?? c.name ?? `Clue ${idx + 1}`).toString(),
+                    prompt: (
+                        c.prompt ??
+                        c.description ??
+                        c.clueText ??
+                        c.text ??
+                        "Scan the next QR code to continue."
+                    ).toString(),
+                    unlockedText: (
+                        c.unlockedText ??
+                        c.reveal ??
+                        c.reward ??
+                        c.clue ??
+                        "Clue unlocked! Proceed to the next clue."
+                    ).toString(),
+                    qrCode: code
+                };
+            });
+        }
+
+        async function fetchSharedTrails() {
+            // trails.json sits next to this page so every player's phone gets the same trails.
+            const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+            try {
+                const res = await fetch("trails.json", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+                if (!res.ok) return [];
+                const parsed = await res.json();
+                return Array.isArray(parsed) ? parsed : Array.isArray(parsed.trails) ? parsed.trails : [];
+            } catch (e) {
+                return [];
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        }
+
+        function loadAllTrails(shared = []) {
+            let found = [];
+            for (const key of STORAGE_TRAILS_KEYS) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    if (!raw) continue;
+                    const parsed = JSON.parse(raw);
+                    const list = Array.isArray(parsed)
+                        ? parsed
+                        : Array.isArray(parsed.trails)
+                            ? parsed.trails
+                            : [];
+                    if (list.length > 0) {
+                        found = list;
+                        break;
+                    }
+                } catch (e) {}
+            }
+
+            const sharedIds = new Set(shared.map((t, idx) => (t.id ?? t.trailId ?? `trail-${idx}`).toString()));
+            const localOnly = found.filter((t, idx) => !sharedIds.has((t.id ?? t.trailId ?? `trail-${idx}`).toString()));
+            const merged = shared.concat(localOnly);
+            const sourceList = merged.length > 0 ? merged : FALLBACK_TRAILS;
+            trails = sourceList
+                .map((t, idx) => ({
+                    id: (t.id ?? t.trailId ?? `trail-${idx}`).toString(),
+                    name: (t.name ?? t.title ?? `Trail ${idx + 1}`).toString(),
+                    clues: normalizeClues(t)
+                }))
+                .filter((t) => t.clues.length > 0);
+
+            if (trails.length === 0) {
+                trails = FALLBACK_TRAILS;
+            }
+        }
+
+        function extractCode(rawText) {
+            const trimmed = (rawText || "").trim();
+            if (!trimmed) return "";
+            try {
+                const url = new URL(trimmed);
+                const paramCode =
+                    url.searchParams.get("code") ||
+                    url.searchParams.get("clue") ||
+                    url.searchParams.get("qr");
+                if (paramCode) return paramCode.trim();
+            } catch (e) {}
+            return trimmed;
+        }
+
+        function setFeedback(msg, type) {
+            const targetId = !lockedTrail
+                ? "gateStatus"
+                : overlayOpen
+                    ? "overlayStatus"
+                    : "stageStatus";
+            const el = document.getElementById(targetId);
+            if (!el) return;
+            el.textContent = msg;
+            el.className = "status-msg" + (type ? ` status-${type}` : "");
+        }
+
+        function showWrongQrPopup() {
+            stopCamera();
+            const backdrop = document.getElementById("wrongQrBackdrop");
+            backdrop.classList.add("is-open");
+            backdrop.setAttribute("aria-hidden", "false");
+            document.getElementById("wrongQrOkBtn").focus();
+            try { if (navigator.vibrate) navigator.vibrate([180, 80, 180]); } catch (e) {}
+        }
+
+        function hideWrongQrPopup() {
+            const backdrop = document.getElementById("wrongQrBackdrop");
+            backdrop.classList.remove("is-open");
+            backdrop.setAttribute("aria-hidden", "true");
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if ((e.key === "Escape" || e.key === "Enter") && document.getElementById("wrongQrBackdrop").classList.contains("is-open")) {
+                e.preventDefault();
+                hideWrongQrPopup();
+            }
+        });
+
+        function openScannerOverlay() {
+            overlayOpen = true;
+            document.getElementById("scannerOverlayPanel").classList.add("open");
+            setFeedback("", "");
+        }
+
+        function closeScannerOverlay() {
+            overlayOpen = false;
+            stopCamera();
+            document.getElementById("scannerOverlayPanel").classList.remove("open");
+            setFeedback("", "");
+        }
+
+        function saveProgress() {
+            if (!lockedTrail) return;
+            try {
+                localStorage.setItem(LOCKED_TRAIL_KEY, lockedTrail.id);
+                localStorage.setItem(PROGRESS_PREFIX + lockedTrail.id, JSON.stringify({
+                    unlockedCount,
+                    usedCodes
+                }));
+            } catch (e) {}
+        }
+
+        function clearCurrentRun() {
+            closeScannerOverlay();
+            if (lockedTrail) {
+                localStorage.removeItem(PROGRESS_PREFIX + lockedTrail.id);
+            }
+            localStorage.removeItem(LOCKED_TRAIL_KEY);
+            lockedTrail = null;
+            unlockedCount = 0;
+            usedCodes = [];
+        }
+
+        function goHomeAndReset() {
+            clearCurrentRun();
+            window.location.href = "index.html";
+        }
+
+        function processCode(rawPayload) {
+            const code = extractCode(rawPayload);
+            if (!code) {
+                setFeedback("Enter or scan a QR code first.", "err");
+                return;
+            }
+            const lowerCode = code.toLowerCase();
+
+            if (!lockedTrail && lowerCode === ADMIN_BYPASS_CODE) {
+                const firstTrail = trails[0] || FALLBACK_TRAILS[0];
+                lockedTrail = firstTrail;
+                unlockedCount = 1;
+                usedCodes = [firstTrail.clues[0].qrCode.toLowerCase()];
+                saveProgress();
+                closeScannerOverlay();
+                renderView();
+                setFeedback(`Admin override active — locked onto "${firstTrail.name}".`, "ok");
+                return;
+            }
+
+            if (!lockedTrail) {
+                for (const trail of trails) {
+                    const firstClue = trail.clues[0];
+                    if (firstClue && firstClue.qrCode.toLowerCase() === lowerCode) {
+                        lockedTrail = trail;
+                        unlockedCount = 1;
+                        usedCodes = [lowerCode];
+                        saveProgress();
+                        closeScannerOverlay();
+                        renderView();
+                        setFeedback(`Locked onto "${trail.name}".`, "ok");
+                        return;
+                    }
+                }
+                showWrongQrPopup();
+                return;
+            }
+
+            if (unlockedCount >= lockedTrail.clues.length) {
+                setFeedback("This trail is already completed.", "ok");
+                return;
+            }
+
+            const currentClue = lockedTrail.clues[unlockedCount - 1];
+            if (currentClue.qrCode.toLowerCase() === lowerCode) {
+                closeScannerOverlay();
+                setFeedback("You are already on this clue. Find the next QR code.", "info");
+                return;
+            }
+
+            const targetClue = lockedTrail.clues[unlockedCount];
+            if (targetClue.qrCode.toLowerCase() === lowerCode) {
+                usedCodes.push(lowerCode);
+                unlockedCount += 1;
+                saveProgress();
+                closeScannerOverlay();
+                renderView();
+                setFeedback(`Unlocked ${targetClue.title}!`, "ok");
+                return;
+            }
+
+            // Out of order, already used, or not part of this trail: back to the last clue.
+            closeScannerOverlay();
+            renderView();
+            showWrongQrPopup();
+        }
+
+        function submitManual(mode) {
+            const inputId = mode === "gate" ? "manualGateInput" : "manualStageInput";
+            const input = document.getElementById(inputId);
+            const val = input.value;
+            input.value = "";
+            processCode(val);
+        }
+
+        // Opens the phone's normal (main) back camera instead of the ultra-wide one.
+        async function openMainCamera() {
+            const md = navigator.mediaDevices;
+            const size = { width: { ideal: 1280 }, height: { ideal: 720 } };
+            const openDefault = () => md.getUserMedia({ video: { facingMode: { ideal: "environment" }, ...size }, audio: false });
+
+            // The first request also grants permission, which is what makes camera names readable.
+            const first = await openDefault();
+            let chosenId = null;
+            try {
+                const defaultId = first.getVideoTracks()[0].getSettings().deviceId || null;
+                const devices = (await md.enumerateDevices()).filter((d) => d.kind === "videoinput");
+                const backNamed = devices.filter((d) => /back|rear|environment/i.test(d.label));
+                const pool = backNamed.length > 0 ? backNamed : devices.filter((d) => !/front|user|facetime/i.test(d.label));
+                const cands = pool
+                    .filter((d) => d.deviceId && !/ultra|tele/i.test(d.label))
+                    .sort((x, y) => x.label.localeCompare(y.label, undefined, { numeric: true }))
+                    .slice(0, 4);
+
+                if (cands.length > 1 || (cands.length === 1 && cands[0].deviceId !== defaultId)) {
+                    first.getTracks().forEach((t) => t.stop());
+                    let bestScore = -1;
+                    for (const cam of cands) {
+                        let probe = null;
+                        try {
+                            probe = await md.getUserMedia({ video: { deviceId: { exact: cam.deviceId }, ...size }, audio: false });
+                            const track = probe.getVideoTracks()[0];
+                            const caps = track.getCapabilities ? track.getCapabilities() : {};
+                            let score = 0;
+                            if (/^back camera$/i.test(cam.label.trim())) score += 5;
+                            // The main lens has autofocus; ultra-wide lenses are usually fixed focus.
+                            if (caps.focusMode && caps.focusMode.includes("continuous")) score += 3;
+                            if (score > bestScore) { bestScore = score; chosenId = cam.deviceId; }
+                        } catch (e) {
+                        } finally {
+                            if (probe) probe.getTracks().forEach((t) => t.stop());
+                        }
+                    }
+                    if (chosenId) {
+                        const final = await md.getUserMedia({ video: { deviceId: { exact: chosenId }, ...size }, audio: false });
+                        await resetZoom(final);
+                        return final;
+                    }
+                    return await openDefault();
+                }
+            } catch (e) {
+                if (!first.active) return await openDefault();
+            }
+            await resetZoom(first);
+            return first;
+        }
+
+        // Some phones start a combined camera zoomed out (0.5x = ultra-wide). Force normal 1x.
+        async function resetZoom(stream) {
+            try {
+                const track = stream.getVideoTracks()[0];
+                const caps = track.getCapabilities ? track.getCapabilities() : {};
+                if (caps.zoom && caps.zoom.min <= 1 && caps.zoom.max >= 1) {
+                    await track.applyConstraints({ advanced: [{ zoom: 1 }] });
+                }
+            } catch (e) {}
+        }
+
+        async function startCamera(mode) {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                setFeedback("Camera unavailable on this device. Enter the QR code manually.", "err");
+                return;
+            }
+
+            try {
+                stopCamera();
+                activeMode = mode;
+                const session = cameraSession;
+                const stream = await openMainCamera();
+                // Closed, stopped or restarted while waiting for permission.
+                if (session !== cameraSession) {
+                    stream.getTracks().forEach((t) => t.stop());
+                    return;
+                }
+                videoStream = stream;
+                lastRead = { code: "", time: 0 };
+
+                const isGate = mode === "gate";
+                const video = document.getElementById(isGate ? "qrVideoGate" : "qrVideoStage");
+                const placeholder = document.getElementById(isGate ? "placeholderGate" : "placeholderStage");
+                const reticle = document.getElementById(isGate ? "reticleGate" : "reticleStage");
+
+                video.srcObject = videoStream;
+                video.style.display = "block";
+                placeholder.style.display = "none";
+                reticle.style.display = "block";
+                syncCameraButtons();
+
+                if ("BarcodeDetector" in window) {
+                    try {
+                        barcodeDetector = new BarcodeDetector({ formats: ["qr_code"] });
+                    } catch (e) {
+                        barcodeDetector = null;
+                    }
+                }
+
+                await video.play();
+                if (session !== cameraSession) return;
+                if (!barcodeDetector && typeof jsQR !== "function") {
+                    setFeedback("QR reader failed to load. Check your connection and reload the page.", "err");
+                    return;
+                }
+                setFeedback("Camera active — point at a QR code.", "info");
+                scanLoop();
+            } catch (err) {
+                activeMode = null;
+                syncCameraButtons();
+                setFeedback("Camera permission denied or unavailable. Enter a code below.", "err");
+            }
+        }
+
+        function stopCamera() {
+            cameraSession += 1;
+            if (scanAnimId) {
+                cancelAnimationFrame(scanAnimId);
+                scanAnimId = null;
+            }
+            if (videoStream) {
+                videoStream.getTracks().forEach((t) => t.stop());
+                videoStream = null;
+            }
+
+            ["Gate", "Stage"].forEach((suffix) => {
+                const video = document.getElementById("qrVideo" + suffix);
+                const placeholder = document.getElementById("placeholder" + suffix);
+                const reticle = document.getElementById("reticle" + suffix);
+                if (video) {
+                    video.srcObject = null;
+                    video.style.display = "none";
+                }
+                if (placeholder) placeholder.style.display = "block";
+                if (reticle) reticle.style.display = "none";
+            });
+
+            activeMode = null;
+            syncCameraButtons();
+        }
+
+        async function scanLoop(now = 0) {
+            if (!videoStream || !activeMode) return;
+            const session = cameraSession;
+            const video = document.getElementById(activeMode === "gate" ? "qrVideoGate" : "qrVideoStage");
+
+            if (video && video.readyState >= video.HAVE_CURRENT_DATA && now - lastScanTime > 180) {
+                lastScanTime = now;
+                let decoded = null;
+
+                if (barcodeDetector) {
+                    try {
+                        const codes = await barcodeDetector.detect(video);
+                        if (codes && codes.length > 0 && codes[0].rawValue) {
+                            decoded = codes[0].rawValue;
+                        }
+                    } catch (e) {}
+                }
+
+                if (!decoded && typeof jsQR === "function") {
+                    const canvas = document.getElementById("qrCanvas");
+                    const w = video.videoWidth;
+                    const h = video.videoHeight;
+                    if (w > 0 && h > 0) {
+                        canvas.width = w;
+                        canvas.height = h;
+                        const cctx = canvas.getContext("2d", { willReadFrequently: true });
+                        cctx.drawImage(video, 0, 0, w, h);
+                        const imgData = cctx.getImageData(0, 0, w, h);
+                        const qrResult = jsQR(imgData.data, w, h, { inversionAttempts: "attemptBoth" });
+                        if (qrResult && qrResult.data) {
+                            decoded = qrResult.data;
+                        }
+                    }
+                }
+
+                if (session !== cameraSession) return;
+
+                if (decoded) {
+                    // Don't reprocess a code that is still being held in front of the camera.
+                    const repeat = decoded === lastRead.code && now - lastRead.time < 2500;
+                    lastRead = { code: decoded, time: now };
+                    if (!repeat) processCode(decoded);
+                    // An accepted code closes the camera; a wrong one leaves it scanning.
+                    if (session !== cameraSession) return;
+                }
+            }
+
+            scanAnimId = requestAnimationFrame(scanLoop);
+        }
+
+        function renderView() {
+            const gateEl = document.getElementById("scannerGate");
+            const stageEl = document.getElementById("gameStage");
+
+            if (!lockedTrail) {
+                gateEl.style.display = "block";
+                stageEl.classList.remove("active");
+                return;
+            }
+
+            gateEl.style.display = "none";
+            stageEl.classList.add("active");
+
+            const total = lockedTrail.clues.length;
+            const isComplete = unlockedCount >= total;
+
+            document.getElementById("lockedTrailName").textContent = lockedTrail.name;
+
+            const stageStack = document.getElementById("stageStack");
+            const badgeEl = document.getElementById("activeBadge");
+            const titleEl = document.getElementById("activeClueTitle");
+            const promptEl = document.getElementById("activeCluePrompt");
+            const victoryBanner = document.getElementById("victoryBanner");
+
+            if (isComplete) {
+                closeScannerOverlay();
+                document.getElementById("victorySummary").textContent =
+                    `You unlocked all ${total} ${total === 1 ? "clue" : "clues"} on "${lockedTrail.name}".`;
+            }
+
+            stageStack.style.display = "flex";
+            victoryBanner.style.display = isComplete ? "block" : "none";
+            document.getElementById("qrPillBtn").style.display = isComplete ? "none" : "";
+
+            // Show the page belonging to the QR code that was just scanned.
+            const currentClue = lockedTrail.clues[unlockedCount - 1];
+            badgeEl.textContent = `CLUE ${unlockedCount} OF ${total}`;
+            titleEl.textContent = currentClue.title;
+            promptEl.textContent = currentClue.prompt;
+        }
+
+        const bgCanvas = document.getElementById("bgCanvas");
+        const bgCtx = bgCanvas.getContext("2d", { alpha: true });
+        let viewW = window.innerWidth;
+        let viewH = window.innerHeight;
+        let phase = 0;
+        let lastFrameTime = null;
+        let bgInit = false;
+
+        const GLASS_ORBS = [
+            { rx: 0.18, ry: 0.24, rScale: 0.22, vx: 0.045, vy: 0.03, tint: "rgba(255, 238, 188, 0.22)", rim: "rgba(255, 255, 255, 0.28)", x: 0, y: 0 },
+            { rx: 0.82, ry: 0.26, rScale: 0.24, vx: -0.04, vy: 0.035, tint: "rgba(232, 220, 255, 0.2)", rim: "rgba(255, 255, 255, 0.26)", x: 0, y: 0 },
+            { rx: 0.25, ry: 0.78, rScale: 0.25, vx: 0.035, vy: -0.035, tint: "rgba(196, 236, 232, 0.18)", rim: "rgba(255, 255, 255, 0.25)", x: 0, y: 0 },
+            { rx: 0.78, ry: 0.76, rScale: 0.21, vx: -0.035, vy: -0.03, tint: "rgba(245, 236, 214, 0.2)", rim: "rgba(255, 255, 255, 0.26)", x: 0, y: 0 }
+        ];
+
+        function resizeBgCanvas() {
+            const prevW = viewW;
+            const prevH = viewH;
+            viewW = window.innerWidth;
+            viewH = window.innerHeight;
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            bgCanvas.width = Math.round(viewW * dpr);
+            bgCanvas.height = Math.round(viewH * dpr);
+            bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (!bgInit && viewW > 0 && viewH > 0) {
+                for (const b of GLASS_ORBS) {
+                    b.x = b.rx * viewW;
+                    b.y = b.ry * viewH;
+                }
+                bgInit = true;
+            } else if (prevW > 0 && prevH > 0) {
+                for (const b of GLASS_ORBS) {
+                    b.x = (b.x / prevW) * viewW;
+                    b.y = (b.y / prevH) * viewH;
+                }
+            }
+        }
+        window.addEventListener("resize", resizeBgCanvas);
+        resizeBgCanvas();
+
+        function drawBgScene(now) {
+            if (lastFrameTime === null) lastFrameTime = now;
+            const dt = now - lastFrameTime;
+            lastFrameTime = now;
+            const step = Math.min(Math.max(dt, 0) / 16.67, 2.0);
+
+            bgCtx.clearRect(0, 0, viewW, viewH);
+            phase += 0.004;
+
+            const activeOrbs = GLASS_ORBS.map((b) => {
+                const r = Math.max(110, Math.min(viewW, viewH) * b.rScale);
+                b.x += b.vx * step;
+                b.y += b.vy * step;
+                if (b.x < r * 0.65) { b.x = r * 0.65; b.vx = Math.abs(b.vx); }
+                else if (b.x > viewW - r * 0.65) { b.x = viewW - r * 0.65; b.vx = -Math.abs(b.vx); }
+                if (b.y < r * 0.65) { b.y = r * 0.65; b.vy = Math.abs(b.vy); }
+                else if (b.y > viewH - r * 0.65) { b.y = viewH - r * 0.65; b.vy = -Math.abs(b.vy); }
+                return { x: b.x, y: b.y, r, r2: r * r, tint: b.tint, rim: b.rim };
+            });
+
+            for (const orb of activeOrbs) {
+                const g = bgCtx.createRadialGradient(
+                    orb.x - orb.r * 0.25,
+                    orb.y - orb.r * 0.25,
+                    orb.r * 0.05,
+                    orb.x,
+                    orb.y,
+                    orb.r
+                );
+                g.addColorStop(0, "rgba(255, 255, 255, 0.2)");
+                g.addColorStop(0.55, orb.tint);
+                g.addColorStop(1, "rgba(255, 255, 255, 0.03)");
+                bgCtx.beginPath();
+                bgCtx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+                bgCtx.fillStyle = g;
+                bgCtx.fill();
+
+                bgCtx.beginPath();
+                bgCtx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+                bgCtx.strokeStyle = orb.rim;
+                bgCtx.lineWidth = 1.2;
+                bgCtx.stroke();
+            }
+
+            const spacing = 54;
+            const stepX = 28;
+            bgCtx.lineWidth = 1.25;
+            for (let y = -spacing; y < viewH + spacing; y += spacing) {
+                let px = 0;
+                let py = y;
+                let pRefracted = false;
+                for (let x = 0; x <= viewW + stepX; x += stepX) {
+                    const cy = y + Math.sin(x * 0.0035 + phase + y * 0.008) * 14;
+                    let overOrb = false;
+                    for (let i = 0; i < activeOrbs.length; i++) {
+                        const dx = x - activeOrbs[i].x;
+                        const dy = cy - activeOrbs[i].y;
+                        if (dx * dx + dy * dy <= activeOrbs[i].r2) {
+                            overOrb = true;
+                            break;
+                        }
+                    }
+                    if (x > 0) {
+                        bgCtx.beginPath();
+                        bgCtx.moveTo(px, py);
+                        bgCtx.lineTo(x, cy);
+                        bgCtx.strokeStyle = pRefracted
+                            ? "rgba(255, 255, 255, 0.22)"
+                            : "rgba(255, 255, 255, 0.09)";
+                        bgCtx.stroke();
+                    }
+                    px = x;
+                    py = cy;
+                    pRefracted = overOrb;
+                }
+            }
+
+            requestAnimationFrame(drawBgScene);
+        }
+        requestAnimationFrame(drawBgScene);
+
+        async function initPlayer() {
+            const shared = await fetchSharedTrails();
+            loadAllTrails(shared);
+            let savedLockId = null;
+            try { savedLockId = localStorage.getItem(LOCKED_TRAIL_KEY); } catch (e) {}
+            if (savedLockId) {
+                const found = trails.find((t) => t.id === savedLockId);
+                if (found) {
+                    lockedTrail = found;
+                    let rawProg = null;
+                    try { rawProg = localStorage.getItem(PROGRESS_PREFIX + found.id); } catch (e) {}
+                    try {
+                        const parsedProg = JSON.parse(rawProg || "null");
+                        if (parsedProg && typeof parsedProg.unlockedCount === "number") {
+                            unlockedCount = Math.min(Math.max(1, parsedProg.unlockedCount), found.clues.length);
+                            usedCodes = Array.isArray(parsedProg.usedCodes) ? parsedProg.usedCodes : [];
+                        } else {
+                            unlockedCount = Math.min(Math.max(1, Number(rawProg || "1")), found.clues.length);
+                            usedCodes = found.clues.slice(0, unlockedCount).map(c => c.qrCode.toLowerCase());
+                        }
+                    } catch (e) {
+                        unlockedCount = 1;
+                        usedCodes = [found.clues[0].qrCode.toLowerCase()];
+                    }
+                }
+            }
+            syncCameraButtons();
+            renderView();
+
+            // A player scanned the printed QR with their phone camera, which opened this page with the code in the link.
+            const params = new URLSearchParams(window.location.search);
+            const linkCode = params.get("code") || params.get("clue") || params.get("qr");
+            if (linkCode) {
+                try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
+                processCode(linkCode);
+            }
+        }
+
+        window.addEventListener("beforeunload", stopCamera);
+        initPlayer();
+    </script>
+</body>
+</html>
