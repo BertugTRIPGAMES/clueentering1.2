@@ -663,12 +663,12 @@
         const LOCKED_TRAIL_KEY = "cluenteering_locked_trail_id";
         const PROGRESS_PREFIX = "cluenteering_progress_";
         const ADMIN_BYPASS_CODE = "121582fhbts";
-        const AWAY_LIMIT_MS = 3000;      // leaving the page for this long is flagged as CHEAT
-        const MIN_SCAN_GAP_MS = 5000;    // two accepted scans this close together are "too fast"
+        const AWAY_LIMIT_MS = 3000;      
+        const MIN_SCAN_GAP_MS = 5000;    
         const LEFT_KEY = "cluenteering_left_at";
         const CHEAT_LOG_KEY = "cluenteering_cheat_log";
         const CHEAT_NOTICE_KEY = "cluenteering_cheat_notice";
-        // Read before anything loads, so a slow page load is not counted as time spent away.
+       
         const LOAD_TIME = Date.now();
         let leftOnLoad = null;
         try { leftOnLoad = JSON.parse(localStorage.getItem(LEFT_KEY) || "null"); } catch (e) {}
@@ -785,7 +785,7 @@
         }
 
         async function fetchSharedTrails() {
-            // trails.json sits next to this page so every player's phone gets the same trails.
+           
             const ctrl = typeof AbortController === "function" ? new AbortController() : null;
             const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
             try {
@@ -890,7 +890,7 @@
             }
         });
 
-        // True while a normal (non-test) trail run is under way: this is when leaving the page counts.
+       
         function runInProgress() {
             return Boolean(lockedTrail && !adminRun && startedAt && !finishedAt && unlockedCount < lockedTrail.clues.length);
         }
@@ -900,7 +900,7 @@
             if (awayTimer) { clearTimeout(awayTimer); awayTimer = null; }
         }
 
-        // CHEAT: the player left the website. Log it, send them back to the beginning and warn them.
+       
         function flagCheat(reason) {
             const entry = {
                 flag: "CHEAT",
@@ -942,7 +942,7 @@
             if (!runInProgress()) return;
             if (hiddenSince === null) hiddenSince = Date.now();
             try { localStorage.setItem(LEFT_KEY, JSON.stringify({ t: hiddenSince })); } catch (e) {}
-            // Hidden timer. Phones usually freeze it in the background, so the return check below is the backup.
+          
             if (startTimer && !awayTimer) {
                 awayTimer = setTimeout(() => {
                     awayTimer = null;
@@ -1077,7 +1077,7 @@
                 lockedTrail = firstTrail;
                 unlockedCount = 1;
                 usedCodes = [firstTrail.clues[0].qrCode.toLowerCase()];
-                adminRun = true;   // organiser test run: no cheat or too-fast checks
+                adminRun = true;   
                 beginTimer();
                 saveProgress();
                 closeScannerOverlay();
@@ -1136,7 +1136,7 @@
                 return;
             }
 
-            // Out of order, already used, or not part of this trail: back to the last clue.
+       
             closeScannerOverlay();
             renderView();
             showWrongQrPopup();
@@ -1150,10 +1150,10 @@
             processCode(val);
         }
 
-        // Opens the phone's normal (main) back camera instead of the ultra-wide one.
+      
         const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-        // A camera that was only just released can report "busy" for a moment. Try again a few times.
+   
         async function getStreamRetry(constraints, tries = 4) {
             let lastErr;
             for (let i = 0; i < tries; i++) {
@@ -1174,7 +1174,7 @@
             const size = { width: { ideal: 1280 }, height: { ideal: 720 } };
             const openDefault = () => getStreamRetry({ video: { facingMode: { ideal: "environment" }, ...size }, audio: false });
 
-            // Reuse the camera that was chosen earlier so restarting is a single quick open.
+            
             if (preferredCameraId) {
                 try {
                     const again = await getStreamRetry({ video: { deviceId: { exact: preferredCameraId }, ...size }, audio: false });
@@ -1186,7 +1186,7 @@
                 }
             }
 
-            // The first request also grants permission, which is what makes camera names readable.
+          
             const first = await openDefault();
             let chosenId = null;
             try {
@@ -1210,7 +1210,7 @@
                             const caps = track.getCapabilities ? track.getCapabilities() : {};
                             let score = 0;
                             if (/^back camera$/i.test(cam.label.trim())) score += 5;
-                            // The main lens has autofocus; ultra-wide lenses are usually fixed focus.
+                          
                             if (caps.focusMode && caps.focusMode.includes("continuous")) score += 3;
                             if (score > bestScore) { bestScore = score; chosenId = cam.deviceId; }
                         } catch (e) {
@@ -1233,7 +1233,7 @@
             return first;
         }
 
-        // Some phones start a combined camera zoomed out (0.5x = ultra-wide). Force normal 1x.
+       
         async function resetZoom(stream) {
             try {
                 const track = stream.getVideoTracks()[0];
@@ -1256,13 +1256,13 @@
             let stream = null;
 
             try {
-                // Give the phone a moment to fully release the camera after it was just closed.
+                
                 const sinceStop = Date.now() - lastCameraStop;
                 if (sinceStop < 600) await wait(600 - sinceStop);
                 if (session !== cameraSession) return;
 
                 stream = await openMainCamera();
-                // Closed, stopped or restarted while waiting for the camera.
+               
                 if (session !== cameraSession) {
                     stream.getTracks().forEach((t) => t.stop());
                     return;
@@ -1292,7 +1292,7 @@
                 try {
                     await video.play();
                 } catch (e) {
-                    // play() is interrupted when the camera is closed or restarted meanwhile; that is not an error.
+              
                     if (session !== cameraSession) return;
                     throw e;
                 }
@@ -1304,7 +1304,7 @@
                 setFeedback("Camera active — point at a QR code.", "info");
                 scanLoop();
             } catch (err) {
-                // An old attempt failing must never touch a newer camera session.
+              
                 if (session !== cameraSession) {
                     if (stream) stream.getTracks().forEach((t) => t.stop());
                     return;
@@ -1387,11 +1387,11 @@
                 if (session !== cameraSession) return;
 
                 if (decoded) {
-                    // Don't reprocess a code that is still being held in front of the camera.
+                 
                     const repeat = decoded === lastRead.code && now - lastRead.time < 2500;
                     lastRead = { code: decoded, time: now };
                     if (!repeat) processCode(decoded);
-                    // An accepted code closes the camera; a wrong one leaves it scanning.
+                 
                     if (session !== cameraSession) return;
                 }
             }
@@ -1444,7 +1444,7 @@
             victoryBanner.style.display = isComplete ? "block" : "none";
             document.getElementById("qrPillBtn").style.display = isComplete ? "none" : "";
 
-            // Show the page belonging to the QR code that was just scanned.
+          
             const currentClue = lockedTrail.clues[unlockedCount - 1];
             badgeEl.textContent = `CLUE ${unlockedCount} OF ${total}`;
             titleEl.textContent = currentClue.title;
@@ -1611,7 +1611,7 @@
             syncCameraButtons();
             renderView();
 
-            // The tab was closed (or the player left) and the site was opened again later.
+            
             const linkParams = new URLSearchParams(window.location.search);
             const opensFromQr = Boolean(linkParams.get("code") || linkParams.get("clue") || linkParams.get("qr"));
             const wasAway = leftOnLoad && typeof leftOnLoad.t === "number" ? LOAD_TIME - leftOnLoad.t : 0;
@@ -1622,7 +1622,7 @@
                 showPendingCheatNotice();
             }
 
-            // A player scanned the printed QR with their phone camera, which opened this page with the code in the link.
+            
             const params = new URLSearchParams(window.location.search);
             const linkCode = params.get("code") || params.get("clue") || params.get("qr");
             if (linkCode) {
